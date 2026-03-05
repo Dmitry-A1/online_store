@@ -1,202 +1,223 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-    createProduct,
-    deleteProduct,
-    getProducts,
-    updateProduct,
-} from "./api/productsApi";
+import { useEffect, useState } from "react";
+import { getProducts, createProduct, deleteProduct } from "./api/productsApi";
 
-import "./app.css";
+function App() {
 
-export default function App() {
-    const [items, setItems] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [products, setProducts] = useState([]);
 
     const [title, setTitle] = useState("");
     const [price, setPrice] = useState("");
     const [description, setDescription] = useState("");
     const [stock, setStock] = useState("");
     const [category, setCategory] = useState("");
-    const [img, setImg] = useState("");
 
-    const canSubmit = useMemo(
-        () => title.trim() !== "" && price !== "",
-        [title, price]
-    );
+    const [image, setImage] = useState(null);
+    const [preview, setPreview] = useState("");
 
-    async function load() {
-        setError("");
-        setLoading(true);
+    const [error, setError] = useState("");
 
-        try {
-            const data = await getProducts();
-            setItems(data);
-        } catch (e) {
-            setError(String(e?.message || e));
-        } finally {
-            setLoading(false);
-        }
+    /* загрузка товаров */
+
+    async function loadProducts() {
+        const data = await getProducts();
+        setProducts(data);
     }
 
     useEffect(() => {
-        load();
+        loadProducts();
     }, []);
 
+    /* загрузка картинки */
+
     function handleImageUpload(e) {
+
         const file = e.target.files[0];
+
         if (!file) return;
 
+        setImage(file);
+
         const url = URL.createObjectURL(file);
-        setImg(url);
+        setPreview(url);
+
     }
 
-    async function onAdd(e) {
+    /* отправка формы */
+
+    async function handleSubmit(e) {
+
         e.preventDefault();
-        if (!canSubmit) return;
 
         setError("");
 
+        if (!title.trim()) {
+            setError("Введите название товара");
+            return;
+        }
+
+        if (!price || Number(price) <= 0) {
+            setError("Цена должна быть больше 0");
+            return;
+        }
+
+        if (!stock || Number(stock) < 0) {
+            setError("Неверное количество");
+            return;
+        }
+
         try {
+
             await createProduct({
+
                 title: title.trim(),
                 price: Number(price),
                 description: description.trim(),
                 stock: Number(stock),
                 category: category.trim(),
-                imageUrl: img,
+                image: image
+
             });
+
+            /* очистка формы */
 
             setTitle("");
             setPrice("");
             setDescription("");
             setStock("");
             setCategory("");
-            setImg("");
+            setImage(null);
+            setPreview("");
 
-            await load();
-        } catch (e) {
-            setError(String(e?.message || e));
+            loadProducts();
+
+        } catch (err) {
+
+            setError("Ошибка при добавлении товара");
+
         }
+
     }
 
-    async function onDelete(id) {
-        setError("");
+    /* удаление товара */
 
-        try {
-            await deleteProduct(id);
-            await load();
-        } catch (e) {
-            setError(String(e?.message || e));
-        }
-    }
+    async function handleDelete(id) {
 
-    async function onPricePlus(id, currentPrice) {
-        setError("");
+        if (!confirm("Удалить товар?")) return;
 
-        try {
-            await updateProduct(id, { price: Number(currentPrice) + 10 });
-            await load();
-        } catch (e) {
-            setError(String(e?.message || e));
-        }
+        await deleteProduct(id);
+
+        loadProducts();
+
     }
 
     return (
+
         <div className="container">
-            <h1>Product Dashboard</h1>
 
-            <section className="add-form">
-                <h2>Добавить товар</h2>
+            <h1>Online Store</h1>
 
-                <form onSubmit={onAdd}>
+            {/* форма */}
 
-                    <input
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Название"
+            <form onSubmit={handleSubmit} className="form">
+
+                {error && <p className="error">{error}</p>}
+
+                <input
+                    type="text"
+                    placeholder="Название"
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
+                />
+
+                <input
+                    type="number"
+                    placeholder="Цена"
+                    value={price}
+                    onChange={e => setPrice(e.target.value)}
+                />
+
+                <input
+                    type="number"
+                    placeholder="Количество"
+                    value={stock}
+                    onChange={e => setStock(e.target.value)}
+                />
+
+                <input
+                    type="text"
+                    placeholder="Категория"
+                    value={category}
+                    onChange={e => setCategory(e.target.value)}
+                />
+
+                <textarea
+                    placeholder="Описание"
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                />
+
+                <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                />
+
+                {preview && (
+                    <img
+                        src={preview}
+                        alt="preview"
+                        className="preview"
                     />
+                )}
 
-                    <input
-                        value={price}
-                        onChange={(e) => setPrice(e.target.value)}
-                        placeholder="Цена"
-                        type="number"
-                    />
+                <button type="submit">
+                    Добавить товар
+                </button>
 
-                    <input
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                        placeholder="Категория"
-                    />
+            </form>
 
-                    <input
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Описание"
-                    />
+            {/* список товаров */}
 
-                    <input
-                        value={stock}
-                        onChange={(e) => setStock(e.target.value)}
-                        placeholder="Остаток"
-                        type="number"
-                    />
+            <div className="products">
 
-                    <label className="file-upload">
-                        Выбрать картинку
-                        <input type="file" accept="image/*" onChange={handleImageUpload} />
-                    </label>
+                {products.map(product => (
 
-                    <button disabled={!canSubmit}>Добавить</button>
+                    <div key={product.id} className="card">
 
-                </form>
-            </section>
+                        {product.imageUrl && (
+                            <img
+                                src={`http://localhost:3000${product.imageUrl}`}
+                                alt={product.title}
+                            />
+                        )}
 
-            <section>
+                        <h3>{product.title}</h3>
 
-                <h2>Список товаров</h2>
+                        <p className="price">
+                            ${product.price}
+                        </p>
 
-                {loading && <p>Загрузка...</p>}
+                        <p>{product.description}</p>
 
-                {error && <p className="error">Ошибка: {error}</p>}
+                        <p>Stock: {product.stock}</p>
 
-                <div className="products">
+                        <button
+                            onClick={() => handleDelete(product.id)}
+                            className="delete"
+                        >
+                            Delete
+                        </button>
 
-                    {items.map((p) => (
-                        <div key={p.id} className="card">
+                    </div>
 
-                            <img src={p.imageUrl} alt={p.title} />
+                ))}
 
-                            <h3>{p.title}</h3>
+            </div>
 
-                            <p className="category">{p.category}</p>
-
-                            <p className="desc">{p.description}</p>
-
-                            <p className="price">Price: {p.price} ₽</p>
-
-                            <p className="stock">Stock: {p.stock}</p>
-
-                            <div className="card-buttons">
-
-                                <button onClick={() => onPricePlus(p.id, p.price)}>
-                                    +10 ₽
-                                </button>
-
-                                <button
-                                    className="delete"
-                                    onClick={() => onDelete(p.id)}
-                                >
-                                    Удалить
-                                </button>
-
-                            </div>
-                        </div>
-                    ))}
-
-                </div>
-            </section>
         </div>
+
     );
+
 }
+
+export default App;

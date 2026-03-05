@@ -18,8 +18,11 @@ yarn-error.log*
 dist/
 build/
 .env.*
-# Data / local stores (на всякий случай)
+#Data / local stores (на всякий случай)
 **/db/
 **/*.db
 **/store/
 **/*store*.json
+
+/data
+/uploads
