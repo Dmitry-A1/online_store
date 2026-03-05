@@ -1,100 +1,146 @@
-import express from "express";
-import multer from "multer";
-import path from "path";
+import express from "express"
+import multer from "multer"
+import path from "path"
+import fs from "fs"
+import { fileURLToPath } from "url"
 
-const router = express.Router();
+import { readProducts, writeProducts } from "../utils/fileStorage.js"
 
-let products = [];
-let idCounter = 1;
+const router = express.Router()
 
-/* ---------- upload config ---------- */
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+const uploadsPath = path.join(__dirname, "../uploads")
+
+/* upload config */
 
 const storage = multer.diskStorage({
+
     destination: (req, file, cb) => {
-        cb(null, "uploads/");
+        cb(null, uploadsPath)
     },
+
     filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname));
-    },
-});
+        const name = Date.now() + path.extname(file.originalname)
+        cb(null, name)
+    }
 
-const upload = multer({ storage });
+})
 
-/* ---------- GET all products ---------- */
+const upload = multer({ storage })
+
+/* GET ALL PRODUCTS */
 
 router.get("/", (req, res) => {
-    res.json(products);
-});
 
-/* ---------- GET product by id ---------- */
+    const products = readProducts()
 
-router.get("/:id", (req, res) => {
-    const id = Number(req.params.id);
-    const product = products.find((p) => p.id === id);
+    res.json(products)
 
-    if (!product) {
-        return res.status(404).json({ error: "Product not found" });
-    }
+})
 
-    res.json(product);
-});
-
-/* ---------- CREATE product ---------- */
+/* CREATE PRODUCT */
 
 router.post("/", upload.single("image"), (req, res) => {
-    const { title, price, description, stock, category } = req.body;
+
+    const products = readProducts()
 
     const newProduct = {
-        id: idCounter++,
-        title,
-        price: Number(price),
-        description,
-        stock: Number(stock),
-        category,
-        imageUrl: req.file ? `/uploads/${req.file.filename}` : "",
-    };
 
-    products.push(newProduct);
+        id: Date.now(),
 
-    res.status(201).json(newProduct);
-});
+        title: req.body.title,
 
-/* ---------- UPDATE product ---------- */
+        price: Number(req.body.price),
+
+        description: req.body.description,
+
+        stock: Number(req.body.stock),
+
+        category: req.body.category,
+
+        imageUrl: req.file
+            ? `/uploads/${req.file.filename}`
+            : null
+
+    }
+
+    products.push(newProduct)
+
+    writeProducts(products)
+
+    res.status(201).json(newProduct)
+
+})
+
+/* UPDATE PRODUCT */
 
 router.patch("/:id", (req, res) => {
-    const id = Number(req.params.id);
 
-    const product = products.find((p) => p.id === id);
+    const products = readProducts()
+
+    const id = Number(req.params.id)
+
+    const product = products.find(p => p.id === id)
 
     if (!product) {
-        return res.status(404).json({ error: "Product not found" });
+
+        return res.status(404).json({
+            error: "Product not found"
+        })
+
     }
 
-    const { title, price, description, stock, category } = req.body;
+    Object.assign(product, req.body)
 
-    if (title !== undefined) product.title = title;
-    if (price !== undefined) product.price = Number(price);
-    if (description !== undefined) product.description = description;
-    if (stock !== undefined) product.stock = Number(stock);
-    if (category !== undefined) product.category = category;
+    writeProducts(products)
 
-    res.json(product);
-});
+    res.json(product)
 
-/* ---------- DELETE product ---------- */
+})
+
+/* DELETE PRODUCT */
 
 router.delete("/:id", (req, res) => {
-    const id = Number(req.params.id);
 
-    const index = products.findIndex((p) => p.id === id);
+    const products = readProducts()
 
-    if (index === -1) {
-        return res.status(404).json({ error: "Product not found" });
+    const id = Number(req.params.id)
+
+    const product = products.find(p => p.id === id)
+
+    if (!product) {
+
+        return res.status(404).json({
+            error: "Product not found"
+        })
+
     }
 
-    products.splice(index, 1);
+    /* delete image */
 
-    res.json({ success: true });
-});
+    if (product.imageUrl) {
 
-export default router;
+        const filePath = path.join(
+            uploadsPath,
+            path.basename(product.imageUrl)
+        )
+
+        if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath)
+        }
+
+    }
+
+    const updated = products.filter(
+        p => p.id !== id
+    )
+
+    writeProducts(updated)
+
+    res.json({ success: true })
+
+})
+
+export default router

@@ -1,27 +1,54 @@
 import express from "express";
 import cors from "cors";
-import productsRouter from "./routes/products.js";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 
-const app = express();
+import productsRouter from "./routes/products.js";
 
+const app = express();
 const PORT = 3000;
+
+/*paths  */
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+/* ensure folders*/
+
+const uploadsPath = path.join(__dirname, "uploads");
+
+if (!fs.existsSync(uploadsPath)) {
+    fs.mkdirSync(uploadsPath);
+}
+
+/*middleware */
+
 app.use(cors());
 app.use(express.json());
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+/*static files*/
 
-app.use("/api/products", productsRouter);
+app.use(
+    "/uploads",
+    express.static(uploadsPath)
+);
+
+/* routes */
+
+app.use(
+    "/api/products",
+    productsRouter
+);
+
+/*health check*/
 
 app.get("/", (req, res) => {
-    res.send("API is running");
+    res.send("Products API running");
 });
 
+/* start server*/
+
 app.listen(PORT, () => {
-    console.log(`Server started on http://localhost:${PORT}`);
+    console.log(`Server running at http://localhost:${PORT}`);
 });

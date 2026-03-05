@@ -1,9 +1,10 @@
+
 {
   "name": "pr4-express-api",
   "private": true,
   "version": "1.0.0",
   "main": "app.js",
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
     "dev": "nodemon app.js",
     "start": "node app.js"

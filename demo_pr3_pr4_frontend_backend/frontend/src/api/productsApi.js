@@ -1,20 +1,16 @@
-const API_URL = "http://localhost:3000/api/products";
+import { api } from "./apiClient";
 
 /* ---------- GET all products ---------- */
 
 export async function getProducts() {
-    const res = await fetch(API_URL);
-
-    if (!res.ok) {
-        throw new Error("Failed to fetch products");
-    }
-
-    return res.json();
+    const res = await api.get("/products");
+    return res.data;
 }
 
 /* ---------- CREATE product ---------- */
 
 export async function createProduct(product) {
+
     const formData = new FormData();
 
     formData.append("title", product.title);
@@ -27,46 +23,25 @@ export async function createProduct(product) {
         formData.append("image", product.image);
     }
 
-    const res = await fetch(API_URL, {
-        method: "POST",
-        body: formData,
-    });
+    const res = await api.post("/products", formData);
 
-    if (!res.ok) {
-        throw new Error("Failed to create product");
-    }
-
-    return res.json();
+    return res.data;
 }
 
 /* ---------- UPDATE product ---------- */
 
 export async function updateProduct(id, updates) {
-    const res = await fetch(`${API_URL}/${id}`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updates),
-    });
 
-    if (!res.ok) {
-        throw new Error("Failed to update product");
-    }
+    const res = await api.patch(`/products/${id}`, updates);
 
-    return res.json();
+    return res.data;
 }
 
 /* ---------- DELETE product ---------- */
 
 export async function deleteProduct(id) {
-    const res = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-    });
 
-    if (!res.ok) {
-        throw new Error("Failed to delete product");
-    }
+    const res = await api.delete(`/products/${id}`);
 
-    return res.json();
+    return res.data;
 }
