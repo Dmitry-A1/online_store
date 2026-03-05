@@ -1,13 +1,13 @@
 import { api } from "./apiClient";
 
-/* ---------- GET all products ---------- */
+/* GET all products */
 
 export async function getProducts() {
     const res = await api.get("/products");
     return res.data;
 }
 
-/* ---------- CREATE product ---------- */
+/* CREATE product */
 
 export async function createProduct(product) {
 
@@ -28,7 +28,7 @@ export async function createProduct(product) {
     return res.data;
 }
 
-/* ---------- UPDATE product ---------- */
+/* UPDATE product */
 
 export async function updateProduct(id, updates) {
 
@@ -37,7 +37,7 @@ export async function updateProduct(id, updates) {
     return res.data;
 }
 
-/* ---------- DELETE product ---------- */
+/* DELETE product  */
 
 export async function deleteProduct(id) {
 
