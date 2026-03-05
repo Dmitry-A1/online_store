@@ -4,6 +4,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 
+
 import productsRouter from "./routes/products.js";
 
 const app = express();

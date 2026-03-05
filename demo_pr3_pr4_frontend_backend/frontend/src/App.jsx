@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getProducts, createProduct, deleteProduct } from "./api/productsApi";
-
+import "./app.css";
 function App() {
 
     const [products, setProducts] = useState([]);
@@ -118,7 +118,7 @@ function App() {
 
             {/* форма */}
 
-            <form onSubmit={handleSubmit} className="form">
+            <form onSubmit={handleSubmit} className="add-form">
 
                 {error && <p className="error">{error}</p>}
 
