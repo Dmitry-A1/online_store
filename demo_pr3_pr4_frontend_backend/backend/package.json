@@ -1,0 +1,27 @@
+{
+  "name": "pr4-express-api",
+  "private": true,
+  "version": "1.0.0",
+  "main": "app.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon app.js",
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "boxen": "^8.0.1",
+    "chokidar": "^5.0.0",
+    "cors": "^2.8.5",
+    "execa": "^9.6.1",
+    "express": "^4.22.1",
+    "got": "^14.6.6",
+    "micromatch": "^4.0.8",
+    "multer": "^2.1.1",
+    "nanoid": "^5.1.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

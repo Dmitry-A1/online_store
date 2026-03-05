@@ -1,0 +1,120 @@
+body {
+  margin: 0;
+  background: #121212;
+  color: white;
+  font-family: system-ui;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 30px;
+}
+.container h1 {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.container h2 {
+  margin-bottom: 20px;
+}
+
+.add-form {
+  background: #1e1e1e;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 40px;
+}
+.add-form form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.add-form input {
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: white;
+}
+.add-form button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+}
+.add-form button:hover {
+  background: #2563eb;
+}
+
+.file-upload {
+  background: #2a2a2a;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.file-upload input {
+  display: none;
+}
+
+.products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card {
+  background: #1e1e1e;
+  padding: 20px;
+  border-radius: 12px;
+  width: 250px;
+  transition: 0.2s;
+}
+.card:hover {
+  transform: scale(1.03);
+}
+.card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.card h3 {
+  margin: 5px 0;
+}
+.card .category {
+  color: #9ca3af;
+}
+.card .desc {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.card .price {
+  font-weight: bold;
+}
+.card .stock {
+  color: #a3e635;
+}
+.card .card-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.card .card-buttons button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.card .card-buttons .delete {
+  background: #ef4444;
+  color: white;
+}
+
+.error {
+  color: #ef4444;
+}
+
+/*# sourceMappingURL=app.css.map */
