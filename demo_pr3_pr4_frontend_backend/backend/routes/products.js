@@ -30,7 +30,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage })
 
-/* GET ALL PRODUCTS */
+/* ================= GET ALL PRODUCTS ================= */
 
 router.get("/", (req, res) => {
 
@@ -40,7 +40,7 @@ router.get("/", (req, res) => {
 
 })
 
-/* CREATE PRODUCT */
+/* ================= CREATE PRODUCT ================= */
 
 router.post("/", upload.single("image"), (req, res) => {
 
@@ -74,7 +74,7 @@ router.post("/", upload.single("image"), (req, res) => {
 
 })
 
-/* UPDATE PRODUCT */
+/* ================= UPDATE PRODUCT ================= */
 
 router.patch("/:id", (req, res) => {
 
@@ -100,7 +100,7 @@ router.patch("/:id", (req, res) => {
 
 })
 
-/* DELETE PRODUCT */
+/* ================= DELETE PRODUCT ================= */
 
 router.delete("/:id", (req, res) => {
 
@@ -117,8 +117,6 @@ router.delete("/:id", (req, res) => {
         })
 
     }
-
-    /* delete image */
 
     if (product.imageUrl) {
 
@@ -140,6 +138,39 @@ router.delete("/:id", (req, res) => {
     writeProducts(updated)
 
     res.json({ success: true })
+
+})
+
+/* =====================================================
+   NEW API: CATEGORY STATISTICS
+   ===================================================== */
+
+router.get("/category-stats", (req, res) => {
+
+    const products = readProducts()
+
+    const stats = {}
+
+    products.forEach(product => {
+
+        const category = product.category || "other"
+
+        if (!stats[category]) {
+
+            stats[category] = {
+                category: category,
+                productCount: 0,
+                totalPrice: 0
+            }
+
+        }
+
+        stats[category].productCount += 1
+        stats[category].totalPrice += Number(product.price)
+
+    })
+
+    res.json(Object.values(stats))
 
 })
 

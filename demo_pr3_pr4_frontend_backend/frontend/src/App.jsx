@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
-import { getProducts, createProduct, deleteProduct } from "./api/productsApi";
-import "./app.scss";
+import {
+    getProducts,
+    createProduct,
+    deleteProduct,
+    getCategoryStats
+} from "./api/productsApi";
+
+import "./app.css";
 
 function App() {
 
     const [products, setProducts] = useState([]);
+    const [stats, setStats] = useState([]);
 
     const [title, setTitle] = useState("");
     const [price, setPrice] = useState("");
@@ -17,35 +24,39 @@ function App() {
 
     const [error, setError] = useState("");
 
+
     async function loadProducts() {
         const data = await getProducts();
         setProducts(data);
     }
 
+    async function loadStats() {
+        const data = await getCategoryStats();
+        setStats(data);
+    }
+
     useEffect(() => {
         loadProducts();
+        loadStats();
     }, []);
 
     function handleImageUpload(e) {
 
         const file = e.target.files[0];
+
         if (!file) return;
 
-        const maxSize = 2 * 1024 * 1024;
-
-        if (file.size > maxSize) {
-            setError("Картинка должна быть меньше 2MB");
-            return;
-        }
-
         setImage(file);
+
         const url = URL.createObjectURL(file);
         setPreview(url);
+
     }
 
     async function handleSubmit(e) {
 
         e.preventDefault();
+
         setError("");
 
         if (!title.trim()) {
@@ -66,12 +77,14 @@ function App() {
         try {
 
             await createProduct({
+
                 title: title.trim(),
                 price: Number(price),
                 description: description.trim(),
                 stock: Number(stock),
                 category: category.trim(),
                 image: image
+
             });
 
             setTitle("");
@@ -83,9 +96,12 @@ function App() {
             setPreview("");
 
             loadProducts();
+            loadStats();
 
-        } catch (err) {
+        } catch {
+
             setError("Ошибка при добавлении товара");
+
         }
 
     }
@@ -95,7 +111,9 @@ function App() {
         if (!confirm("Удалить товар?")) return;
 
         await deleteProduct(id);
+
         loadProducts();
+        loadStats();
 
     }
 
@@ -105,66 +123,57 @@ function App() {
 
             <h1>Online Store</h1>
 
-            <form onSubmit={handleSubmit} className="add-form">
 
-                <h2>Добавить товар</h2>
+            <form onSubmit={handleSubmit} className="add-form">
 
                 {error && <p className="error">{error}</p>}
 
-                <div className="form-grid">
+                <input
+                    type="text"
+                    placeholder="Название"
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
+                />
 
-                    <input
-                        type="text"
-                        placeholder="Название"
-                        value={title}
-                        onChange={e => setTitle(e.target.value)}
-                    />
+                <input
+                    type="number"
+                    placeholder="Цена"
+                    value={price}
+                    onChange={e => setPrice(e.target.value)}
+                />
 
-                    <input
-                        type="number"
-                        placeholder="Цена"
-                        value={price}
-                        onChange={e => setPrice(e.target.value)}
-                    />
+                <input
+                    type="number"
+                    placeholder="Количество"
+                    value={stock}
+                    onChange={e => setStock(e.target.value)}
+                />
 
-                    <input
-                        type="number"
-                        placeholder="Количество"
-                        value={stock}
-                        onChange={e => setStock(e.target.value)}
-                    />
-
-                    <input
-                        type="text"
-                        placeholder="Категория"
-                        value={category}
-                        onChange={e => setCategory(e.target.value)}
-                    />
-
-                </div>
+                <input
+                    type="text"
+                    placeholder="Категория"
+                    value={category}
+                    onChange={e => setCategory(e.target.value)}
+                />
 
                 <textarea
-                    className="description"
-                    placeholder="Описание товара"
+                    placeholder="Описание"
                     value={description}
                     onChange={e => setDescription(e.target.value)}
                 />
 
                 <input
                     type="file"
-                    className="file-input"
                     accept="image/*"
                     onChange={handleImageUpload}
                 />
 
                 {preview && (
-                    <div className="preview-wrapper">
-                        <img
-                            src={preview}
-                            alt="preview"
-                            className="preview"
-                        />
-                    </div>
+                    <img
+                        src={preview}
+                        alt="preview"
+                        className="preview"
+                    />
                 )}
 
                 <button type="submit">
@@ -173,15 +182,24 @@ function App() {
 
             </form>
 
-            <div className="products-header">
-                <h2>Список товаров</h2>
+            <div className="stats-card">
 
-                <button
-                    className="refresh"
-                    onClick={loadProducts}
-                >
-                    Обновить список
-                </button>
+                <h2>Products statistics</h2>
+
+                {stats.map(stat => (
+
+                    <div key={stat.category} className="stat-item">
+
+                        <h3>Категория: {stat.category}</h3>
+
+                        <p>Количество: {stat.productCount}</p>
+
+                        <p>Общая цена: ${stat.totalPrice}</p>
+
+                    </div>
+
+                ))}
+
             </div>
 
             <div className="products">
@@ -191,41 +209,28 @@ function App() {
                     <div key={product.id} className="card">
 
                         {product.imageUrl && (
-                            <div className="image-wrapper">
-                                <img
-                                    src={`http://localhost:3000${product.imageUrl}`}
-                                    alt={product.title}
-                                />
-                            </div>
+                            <img
+                                src={`http://localhost:3000${product.imageUrl}`}
+                                alt={product.title}
+                            />
                         )}
 
-                        <div className="card-body">
+                        <h3>{product.title}</h3>
 
-                            <h3 className="product-title">
-                                {product.title}
-                            </h3>
+                        <p>Категория: {product.stock}</p>
 
-                            <p className="price">
-                                Цена: {product.price}
-                            </p>
+                        <p className="price">
+                            Цена: {product.price}$
+                        </p>
 
-                            <p className="description">
-                                Описание: {product.description}
-                            </p>
+                        <p>Описание: {product.description}</p>
 
-                            <div className="product-info">
-                                <span>Цена: {product.stock}</span>
-                                <span>Категория: {product.category}</span>
-                            </div>
-
-                            <button
-                                onClick={() => handleDelete(product.id)}
-                                className="delete"
-                            >
-                                Удалить
-                            </button>
-
-                        </div>
+                        <button
+                            onClick={() => handleDelete(product.id)}
+                            className="delete"
+                        >
+                            Удалить
+                        </button>
 
                     </div>
 

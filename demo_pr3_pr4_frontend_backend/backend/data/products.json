@@ -7,5 +7,14 @@
     "stock": 1212,
     "category": "продукты",
     "imageUrl": "/uploads/1772741955507.jpg"
+  },
+  {
+    "id": 1772780028701,
+    "title": "gtkmvtyb 1",
+    "price": 12,
+    "description": "1221",
+    "stock": 12,
+    "category": "12",
+    "imageUrl": null
   }
 ]
