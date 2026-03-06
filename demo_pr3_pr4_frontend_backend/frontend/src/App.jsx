@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
     getProducts,
     createProduct,
     deleteProduct,
+    updateProduct,
     getCategoryStats
 } from "./api/productsApi";
 
-import "./app.css";
+import "./app.scss";
 
 function App() {
 
@@ -24,6 +25,7 @@ function App() {
 
     const [error, setError] = useState("");
 
+    const fileInputRef = useRef(null);
 
     async function loadProducts() {
         const data = await getProducts();
@@ -38,7 +40,14 @@ function App() {
     useEffect(() => {
         loadProducts();
         loadStats();
+        requestNotificationPermission();
     }, []);
+
+    function requestNotificationPermission() {
+        if ("Notification" in window) {
+            Notification.requestPermission();
+        }
+    }
 
     function handleImageUpload(e) {
 
@@ -47,16 +56,13 @@ function App() {
         if (!file) return;
 
         setImage(file);
-
-        const url = URL.createObjectURL(file);
-        setPreview(url);
+        setPreview(URL.createObjectURL(file));
 
     }
 
     async function handleSubmit(e) {
 
         e.preventDefault();
-
         setError("");
 
         if (!title.trim()) {
@@ -64,27 +70,15 @@ function App() {
             return;
         }
 
-        if (!price || Number(price) <= 0) {
-            setError("Цена должна быть больше 0");
-            return;
-        }
-
-        if (!stock || Number(stock) < 0) {
-            setError("Неверное количество");
-            return;
-        }
-
         try {
 
             await createProduct({
-
                 title: title.trim(),
                 price: Number(price),
                 description: description.trim(),
                 stock: Number(stock),
                 category: category.trim(),
                 image: image
-
             });
 
             setTitle("");
@@ -95,13 +89,15 @@ function App() {
             setImage(null);
             setPreview("");
 
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
+
             loadProducts();
             loadStats();
 
         } catch {
-
             setError("Ошибка при добавлении товара");
-
         }
 
     }
@@ -117,12 +113,26 @@ function App() {
 
     }
 
+    async function refreshProducts() {
+
+        for (let product of products) {
+            await updateProduct(product.id, {
+                updatedAt: new Date()
+            });
+        }
+
+        await loadProducts();
+        await loadStats();
+
+       alert("Товары обновлены");
+
+    }
+
     return (
 
         <div className="container">
 
             <h1>Online Store</h1>
-
 
             <form onSubmit={handleSubmit} className="add-form">
 
@@ -165,6 +175,7 @@ function App() {
                 <input
                     type="file"
                     accept="image/*"
+                    ref={fileInputRef}
                     onChange={handleImageUpload}
                 />
 
@@ -184,17 +195,17 @@ function App() {
 
             <div className="stats-card">
 
-                <h2>Products statistics</h2>
+                <h2>Статистика</h2>
 
                 {stats.map(stat => (
 
                     <div key={stat.category} className="stat-item">
 
-                        <h3>Категория: {stat.category}</h3>
+                        <h3>{stat.category}</h3>
 
                         <p>Количество: {stat.productCount}</p>
 
-                        <p>Общая цена: ${stat.totalPrice}</p>
+                        <p>Общая цена: {stat.totalPrice} руб.</p>
 
                     </div>
 
@@ -202,39 +213,56 @@ function App() {
 
             </div>
 
-            <div className="products">
+            <div className="products-section">
 
-                {products.map(product => (
+                <div className="products-header">
 
-                    <div key={product.id} className="card">
+                    <h2>Список товаров</h2>
 
-                        {product.imageUrl && (
-                            <img
-                                src={`http://localhost:3000${product.imageUrl}`}
-                                alt={product.title}
-                            />
-                        )}
+                    <button
+                        className="refresh-btn"
+                        onClick={refreshProducts}
+                    >
+                        Обновить список товаров
+                    </button>
 
-                        <h3>{product.title}</h3>
+                </div>
 
-                        <p>Категория: {product.stock}</p>
+                <div className="products">
 
-                        <p className="price">
-                            Цена: {product.price}$
-                        </p>
+                    {products.map(product => (
 
-                        <p>Описание: {product.description}</p>
+                        <div key={product.id} className="card">
 
-                        <button
-                            onClick={() => handleDelete(product.id)}
-                            className="delete"
-                        >
-                            Удалить
-                        </button>
+                            {product.imageUrl && (
+                                <img
+                                    src={`http://localhost:3000${product.imageUrl}`}
+                                    alt={product.title}
+                                />
+                            )}
 
-                    </div>
+                            <h3>{product.title}</h3>
 
-                ))}
+                            <p>Количество: {product.stock}</p>
+
+                            <p className="price">
+                                Цена: {product.price} руб.
+                            </p>
+
+                            <p>Описание: {product.description}</p>
+
+                            <button
+                                onClick={() => handleDelete(product.id)}
+                                className="delete"
+                            >
+                                Удалить
+                            </button>
+
+                        </div>
+
+                    ))}
+
+                </div>
 
             </div>
 
