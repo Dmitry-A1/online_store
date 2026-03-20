@@ -10,6 +10,11 @@ import productsRouter from "./routes/products.js";
 const app = express();
 const PORT = 3000;
 
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./swagger.js";
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 /*paths  */
 
 const __filename = fileURLToPath(import.meta.url);

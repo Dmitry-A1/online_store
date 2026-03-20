@@ -135,6 +135,7 @@ function App() {
             <h1>Online Store</h1>
 
             <form onSubmit={handleSubmit} className="add-form">
+                <h2>Добавление товара </h2>
 
                 {error && <p className="error">{error}</p>}
 
@@ -196,7 +197,6 @@ function App() {
             <div className="stats-card">
 
                 <h2>Статистика</h2>
-
                 {stats.map(stat => (
 
                     <div key={stat.category} className="stat-item">

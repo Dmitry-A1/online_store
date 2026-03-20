@@ -30,7 +30,18 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage })
 
-/* ================= GET ALL PRODUCTS ================= */
+/**
+ * @swagger
+ * /api/products:
+ *   get:
+ *     summary: Get all products
+ *     description: Returns list of products
+ *     responses:
+ *       200:
+ *         description: List of products
+ */
+
+/*GET ALL PRODUCTS */
 
 router.get("/", (req, res) => {
 
@@ -40,7 +51,38 @@ router.get("/", (req, res) => {
 
 })
 
-/* ================= CREATE PRODUCT ================= */
+/**
+ * @swagger
+ * /api/products:
+ *   post:
+ *     summary: Create new product
+ *     description: Creates a new product with optional image
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *               price:
+ *                 type: number
+ *               description:
+ *                 type: string
+ *               stock:
+ *                 type: number
+ *               category:
+ *                 type: string
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       201:
+ *         description: Product created
+ */
+
+/* CREATE PRODUCT */
 
 router.post("/", upload.single("image"), (req, res) => {
 
@@ -74,7 +116,26 @@ router.post("/", upload.single("image"), (req, res) => {
 
 })
 
-/* ================= UPDATE PRODUCT ================= */
+/**
+ * @swagger
+ * /api/products/{id}:
+ *   patch:
+ *     summary: Update product
+ *     description: Update product by id
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: number
+ *     responses:
+ *       200:
+ *         description: Product updated
+ *       404:
+ *         description: Product not found
+ */
+
+/*PATCH PRODUCT*/
 
 router.patch("/:id", (req, res) => {
 
@@ -100,7 +161,26 @@ router.patch("/:id", (req, res) => {
 
 })
 
-/* ================= DELETE PRODUCT ================= */
+/**
+ * @swagger
+ * /api/products/{id}:
+ *   delete:
+ *     summary: Delete product
+ *     description: Delete product by id
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: number
+ *     responses:
+ *       200:
+ *         description: Product deleted
+ *       404:
+ *         description: Product not found
+ */
+
+/*DELETE PRODUCT*/
 
 router.delete("/:id", (req, res) => {
 
@@ -141,9 +221,18 @@ router.delete("/:id", (req, res) => {
 
 })
 
-/* =====================================================
-   NEW API: CATEGORY STATISTICS
-   ===================================================== */
+/**
+ * @swagger
+ * /api/products/category-stats:
+ *   get:
+ *     summary: Get category statistics
+ *     description: Returns statistics grouped by category
+ *     responses:
+ *       200:
+ *         description: Category statistics
+ */
+
+/*CATEGORY*/
 
 router.get("/category-stats", (req, res) => {
 
