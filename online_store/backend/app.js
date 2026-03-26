@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 
 
 import productsRouter from "./routes/products.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 const PORT = 3000;
@@ -14,6 +15,7 @@ import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./swagger.js";
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use("/api/auth", authRouter);
 
 /*paths  */
 
