@@ -8,6 +8,7 @@
   },
   "private": true,
   "dependencies": {
+    "argon2": "^0.44.0",
     "multer": "^2.1.1",
     "sass": "^1.97.3"
   }

@@ -5,6 +5,7 @@ import fs from "fs"
 import { fileURLToPath } from "url"
 
 import { readProducts, writeProducts } from "../utils/fileStorage.js"
+import {authMiddleware} from "../middleware/authJwt.js";
 
 const router = express.Router()
 
@@ -43,7 +44,7 @@ const upload = multer({ storage })
 
 /*GET ALL PRODUCTS */
 
-router.get("/", (req, res) => {
+router.get("/", authMiddleware, (req, res) => {
 
     const products = readProducts()
 
@@ -84,7 +85,7 @@ router.get("/", (req, res) => {
 
 /* CREATE PRODUCT */
 
-router.post("/", upload.single("image"), (req, res) => {
+router.post("/",authMiddleware, upload.single("image"), (req, res) => {
 
     const products = readProducts()
 
@@ -137,7 +138,7 @@ router.post("/", upload.single("image"), (req, res) => {
 
 /*PATCH PRODUCT*/
 
-router.patch("/:id", (req, res) => {
+router.patch("/:id", authMiddleware, (req, res) => {
 
     const products = readProducts()
 
@@ -182,7 +183,7 @@ router.patch("/:id", (req, res) => {
 
 /*DELETE PRODUCT*/
 
-router.delete("/:id", (req, res) => {
+router.delete("/:id", authMiddleware, (req, res) => {
 
     const products = readProducts()
 
@@ -234,7 +235,7 @@ router.delete("/:id", (req, res) => {
 
 /*CATEGORY*/
 
-router.get("/category-stats", (req, res) => {
+router.get("/category-stats", authMiddleware, (req, res) => {
 
     const products = readProducts()
 
