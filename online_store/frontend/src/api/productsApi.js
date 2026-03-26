@@ -1,15 +1,22 @@
 import { api } from "./apiClient";
 
+
+const getAuthHeader = (token) => ({
+    headers: {
+        Authorization: `Bearer ${token}`,
+    }
+})
+
 /*GET all products*/
 
-export async function getProducts() {
-    const res = await api.get("/products");
+export async function getProducts(token) {
+    const res = await api.get("/products", getAuthHeader(token));
     return res.data;
 }
 
 /*CREATE product*/
 
-export async function createProduct(product) {
+export async function createProduct(product, token) {
 
     const formData = new FormData();
 
@@ -23,34 +30,34 @@ export async function createProduct(product) {
         formData.append("image", product.image);
     }
 
-    const res = await api.post("/products", formData);
+    const res = await api.post("/products", formData, getAuthHeader(token));
 
     return res.data;
 }
 
 /*UPDATE product*/
 
-export async function updateProduct(id, updates) {
+export async function updateProduct(id, updates, token) {
 
-    const res = await api.patch(`/products/${id}`, updates);
+    const res = await api.patch(`/products/${id}`, updates, getAuthHeader(token));
 
     return res.data;
 }
 
 /*DELETE product*/
 
-export async function deleteProduct(id) {
+export async function deleteProduct(id,token) {
 
-    const res = await api.delete(`/products/${id}`);
+    const res = await api.delete(`/products/${id}`, getAuthHeader(token));
 
     return res.data;
 }
 
 /* STATS */
 
-export async function getCategoryStats() {
+export async function getCategoryStats(token) {
 
-    const res = await api.get("/products/category-stats");
+    const res = await api.get("/products/category-stats", getAuthHeader(token));
 
     return res.data;
 
